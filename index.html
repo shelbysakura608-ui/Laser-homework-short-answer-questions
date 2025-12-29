@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>激光原理简答题背诵</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #f1f5f9;
+            /* 允许身体滚动，防止完全锁死 */
+            overscroll-behavior-y: contain;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Highlight style */
+        .highlight-keyword {
+            color: #1e40af;
+            background-color: #dbeafe;
+            padding: 0 4px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        /* 强制启用触摸滚动 */
+        .scroll-container {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+    </style>
+</head>
+<!-- 使用 h-dvh 确保占满手机实际屏幕高度 -->
+<body class="h-[100dvh] w-full flex flex-col items-center justify-center sm:p-4 p-0">
+
+    <!-- App Container -->
+    <div id="app" class="w-full max-w-3xl bg-white sm:rounded-2xl shadow-xl h-full sm:h-[90dvh] flex flex-col relative overflow-hidden border-x-0 sm:border border-gray-100">
+        
+        <!-- Header (Fixed) -->
+        <header class="bg-gradient-to-r from-blue-700 to-blue-600 text-white p-4 flex-none z-20 shadow-md flex justify-between items-center">
+            <div>
+                <h1 class="text-lg font-bold flex items-center gap-2">
+                    <i class="fas fa-book-reader"></i> 激光简答题
+                </h1>
+                <p class="text-blue-100 text-xs mt-0.5 opacity-90">全量题库 · 核心精简</p>
+            </div>
+            <div id="header-controls" class="hidden flex gap-3 text-sm font-medium items-center">
+                <span id="progress-badge" class="bg-blue-800/40 px-2 py-1 rounded-full text-xs border border-blue-400/30">1/14</span>
+                <button onclick="quitStudy()" class="text-white hover:bg-blue-500/30 p-2 rounded-lg transition active:scale-95 cursor-pointer">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content (Scrollable) -->
+        <main id="main-scroll" class="flex-1 overflow-y-auto scroll-container bg-white w-full relative">
+            
+            <div class="min-h-full p-5 sm:p-8 flex flex-col">
+
+                <!-- Start Screen -->
+                <div id="start-screen" class="flex-1 flex flex-col items-center justify-center text-center space-y-8 fade-in min-h-[400px]">
+                    <div class="relative pointer-events-none">
+                        <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 z-10 relative">
+                            <i class="fas fa-clipboard-list text-3xl"></i>
+                        </div>
+                        <div class="absolute top-0 left-0 w-20 h-20 bg-blue-100 rounded-full animate-ping opacity-20"></div>
+                    </div>
+                    
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800">简答题突击背诵</h2>
+                        <p class="text-gray-500 mt-2 text-sm max-w-xs mx-auto leading-relaxed">
+                            全量收录 14 道题目<br>
+                            已精简答案并高亮**重点**<br>
+                            随机乱序抽取
+                        </p>
+                    </div>
+
+                    <button onclick="startStudy()" class="relative z-50 w-full max-w-xs bg-blue-600 text-white font-bold py-3.5 rounded-full shadow-lg active:bg-blue-800 active:scale-95 transition-all touch-manipulation">
+                        开始背诵
+                    </button>
+                </div>
+
+                <!-- Question Screen -->
+                <div id="study-screen" class="hidden flex-col gap-6 pb-4">
+                    
+                    <!-- Question Area -->
+                    <div>
+                        <span class="inline-block px-2.5 py-1 text-xs font-bold tracking-wider text-blue-600 bg-blue-50 rounded-md mb-3">
+                            QUESTION
+                        </span>
+                        <h3 id="question-text" class="text-lg sm:text-xl font-bold text-gray-800 leading-relaxed text-justify">
+                            题目加载中...
+                        </h3>
+                    </div>
+
+                    <!-- Answer Area -->
+                    <div id="answer-container" class="hidden bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                        <div class="bg-slate-100/50 px-4 py-2 border-b border-slate-200/50 flex items-center gap-2">
+                            <i class="fas fa-lightbulb text-yellow-500 text-sm"></i> 
+                            <span class="text-slate-500 text-xs font-bold uppercase">核心解析</span>
+                        </div>
+                        <div id="answer-text" class="p-5 text-gray-700 text-base leading-8 text-justify"></div>
+                    </div>
+
+                    <!-- Placeholder -->
+                    <div id="answer-placeholder" class="py-12 flex flex-col items-center justify-center border-2 border-dashed border-gray-100 rounded-xl text-gray-400 bg-gray-50/30">
+                        <i class="fas fa-brain text-3xl mb-3 opacity-40"></i>
+                        <p class="text-sm">思考关键点...</p>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="mt-auto pt-4 flex flex-col gap-3">
+                        <button id="show-answer-btn" onclick="showAnswer()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-md active:scale-95 transition touch-manipulation">
+                            查看解析
+                        </button>
+                        
+                        <button id="next-btn" onclick="nextQuestion()" class="hidden w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3.5 rounded-xl shadow-md active:scale-95 transition flex items-center justify-center gap-2 touch-manipulation">
+                            下一题 <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- End Screen -->
+                <div id="end-screen" class="hidden flex-1 flex flex-col items-center justify-center text-center space-y-8 min-h-[400px]">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center text-green-600 shadow-sm">
+                        <i class="fas fa-check text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800">背诵完成</h2>
+                        <p class="text-gray-500 mt-2 text-sm">多次重复是记忆的关键</p>
+                    </div>
+
+                    <div class="w-full max-w-xs space-y-3">
+                        <button onclick="startStudy()" class="w-full bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-md active:scale-95 transition">
+                            再背一轮
+                        </button>
+                        <button onclick="returnHome()" class="w-full bg-white border border-gray-200 text-gray-600 font-bold py-3.5 rounded-xl active:bg-gray-50 transition">
+                            返回首页
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Logic -->
+    <script>
+        const questions = [
+            // --- Part 1: Newly Added Basic Questions ---
+            {
+                q: "什么是自发辐射？自发辐射过程的特点是什么？",
+                a: "1. **定义**：<br>原子自发地从高能级 E₂ 向低能级 E₁ 跃迁，同时放出能量为 **hν = E₂ - E₁** 的光子的过程。<br><br>2. **特点**：<br>- **独立性**：每个原子的发光是独立的。<br>- **随机性**：发光时间、相位、偏振方向、传播方向均不相同。<br>- **非相干光**：自发辐射产生的光是**非相干光**。"
+            },
+            {
+                q: "什么是受激吸收？",
+                a: "处于低能级的原子，**完全吸收**一个能量满足 **hν = E₂ - E₁** 的外来光子，从而**跃迁到高能级**的过程。"
+            },
+            {
+                q: "简述要使受激辐射起主要作用而产生激光，必须具备的三个条件。",
+                a: "1. **增益介质**（激光工作物质）：<br>具有适合产生受激辐射的能级结构。<br><br>2. **激励源**（泵浦源）：<br>将粒子从下能级抽运到上能级，实现**粒子数反转**。<br><br>3. **光学谐振腔**：<br>增长工作长度（提供正反馈），控制传播方向和**选频**。"
+            },
+            {
+                q: "什么是受激辐射？受激辐射过程的特点是什么？",
+                a: "1. **定义**：<br>高能级原子在**外来光子**（hν = E₂ - E₁）的激励下，跃迁到低能级，并发射一个**全同光子**的过程。<br><br>2. **特点**：<br>- 产生的光子与外来光子**完全相同**（频率、相位、偏振、方向一致）。<br>- 是**相干光**。"
+            },
+            // --- Part 2: Previous Core Questions ---
+            {
+                q: "什么是激光谐振腔的自再现模？",
+                a: "当光束在腔内往返次数足够多时，**光束的横向场分布趋于稳定**，不再受衍射影响。<br><br>这种场分布在腔内往返传播一次后**能够“再现”出来**（即反射**只改变光的强度大小，而不改变光的强度分布**），这个稳定的横向场分布，称为激光谐振腔的**自再现模**。"
+            },
+            {
+                q: "激光的谱线虽然极窄，但仍然有一定的宽度。阐述造成激光线宽的内部原因。",
+                a: "虽然理想激光线宽为零，但由于**自发辐射的存在**，造成了线宽：<br><br>1. **受激辐射的衰减**：振荡平衡时，受激辐射增益略小于总损耗，导致相干波列存在一定衰减率，造成线宽。<br><br>2. **自发辐射的相位扰动**：腔内存在**相位随机的自发辐射光子**，它们叠加到相干光场中，破坏了光场的完全相干性（引起振幅和相位的涨落），从而导致**谱线增宽**。"
+            },
+            {
+                q: "激光的三大特性是什么？激光器中光学谐振腔在决定激光的三大特性上是如何发挥作用的？",
+                a: "三大特性：**方向性好、亮度高、相干性好**。<br><br>谐振腔的作用：<br>1. **亮度高**：使光子在腔内**多次往返放大**，提高光能密度。<br><br>2. **方向性好**：只有**沿腔轴传播**的光才能获得放大，偏离轴向的光逸出，限制了传播方向。<br><br>3. **相干性好（单色性）**：<br>   - **相位条件**：只有满足**圆周相位条件**（2π整数倍）的光才能形成稳定振荡（选频）。<br>   - **阈值条件**：只有**增益大于损耗**的频率才能输出，抑制了其他杂散频率。"
+            },
+            {
+                q: "什么是激光器的小信号工作状态？根据激光器小信号工作时的粒子数密度反转分布特征，描述在选择激光上下能级时应该满足的要求。",
+                a: "1. **小信号工作状态**：<br>腔内**单色光能密度近似为零**（未发出激光前），此时**粒子数密度反转分布值达到最大值**。<br><br>2. **能级选择要求**：<br>- **寿命匹配**：上能级寿命要长，下能级寿命要短（即 **τ₂ > τ₁**），有利于粒子积累在能级2。<br>- **抽运速率**：上能级抽运速率 **R₂ 愈大愈好**，下能级抽运速率 **R₁ 愈小愈好**。"
+            },
+            {
+                q: "什么是粒子数密度反转分布值的饱和效应？",
+                a: "当腔内**光强增大**时，由于**受激辐射消耗**了上能级的粒子，导致**粒子数密度反转分布值 Δn 随之减小**的现象。"
+            },
+            {
+                q: "什么是增益饱和现象？增益饱和的实质是什么？",
+                a: "1. **增益饱和现象**：<br>当入射光强增大到一定程度后，**增益系数随光强的增大而下降**的现象。<br><br>2. **实质**：<br>**光强越强，受激辐射几率越大**，消耗的反转粒子数越多，导致**粒子数反转分布值 Δn 下降**，从而使增益系数下降。"
+            },
+            {
+                q: "为什么四能级系统产生激光比三能级系统容易得多？",
+                a: "1. **三能级系统**：<br>激光下能级是**基态**（粒子数极多），需要将**一半以上**的粒子抽运到上能级才能实现反转，**阈值很高**。<br><br>2. **四能级系统**：<br>激光下能级是**激发态**（常温下基本为空，寿命极短），只需**少量粒子**抽运到上能级即可实现反转，**阈值极低**。<br><br>**结论**：四能级系统更容易实现粒子数反转。"
+            },
+            {
+                q: "利用短腔法进行单纵模选取的缺点？",
+                a: "1. **功率受限**：<br>由于腔长变短，**激活介质长度受限**，导致**输出功率降低**，不适合大功率应用。<br><br>2. **难以实现反转**：<br>对于**荧光线宽很宽**的激光，为获得单纵模需将腔长缩得极短，导致介质过短，**难以实现粒子数反转**而无法起振。"
+            },
+            {
+                q: "什么是激光横模？举例说明激光器中单横模选取技术。",
+                a: "1. **定义**：<br>腔内**稳定的横向场分布**（自再现模）称为横模。<br><br>2. **原理**：<br>利用**高阶横模衍射损耗大**的特点进行抑制。<br><br>3. **技术**：<br>在腔内放置**光阑**限制光束截面。常见方法有：**光阑法**、**聚焦光阑法**、**腔内望远镜法**。"
+            },
+            {
+                q: "什么是激光纵模？举例说明激光器中单纵模选取技术。",
+                a: "1. **定义**：<br>腔内形成的**每一列驻波**称为一个纵模（对应满足谐振条件的一个频率）。<br><br>2. **技术**：<br>- **短腔法**（增大纵模间隔）<br>- **法布里-珀罗（F-P）标准具法**（多重选频）<br>- **三反射镜法**"
+            }
+        ];
+
+        let currentQueue = [];
+        let currentIndex = 0;
+
+        function init() {
+            // No need to reset text here, update logic handles it
+        }
+
+        function shuffle(array) {
+            let currentIndex = array.length,  randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Reset scroll position to top
+        function resetScroll() {
+            const main = document.getElementById('main-scroll');
+            if(main) main.scrollTop = 0;
+            window.scrollTo(0, 0);
+        }
+
+        function startStudy() {
+            currentQueue = shuffle([...questions]);
+            currentIndex = 0;
+            
+            toggleScreen('study-screen');
+            document.getElementById('header-controls').classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            resetScroll();
+
+            const q = currentQueue[currentIndex];
+            const total = currentQueue.length;
+            
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('answer-text').innerHTML = formatAnswer(q.a); 
+            
+            document.getElementById('answer-container').classList.add('hidden');
+            document.getElementById('answer-placeholder').classList.remove('hidden');
+            document.getElementById('show-answer-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            document.getElementById('progress-badge').innerText = `${currentIndex + 1} / ${total}`;
+            
+            // Subtle fade animation
+            const screen = document.getElementById('study-screen');
+            screen.classList.remove('fade-in');
+            void screen.offsetWidth; 
+            screen.classList.add('fade-in');
+        }
+
+        function formatAnswer(text) {
+            return text.replace(/\*\*(.*?)\*\*/g, '<span class="highlight-keyword">$1</span>');
+        }
+
+        function showAnswer() {
+            document.getElementById('answer-placeholder').classList.add('hidden');
+            document.getElementById('answer-container').classList.remove('hidden');
+            document.getElementById('answer-container').classList.add('fade-in');
+            
+            document.getElementById('show-answer-btn').classList.add('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQueue.length) {
+                loadQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            toggleScreen('end-screen');
+            document.getElementById('header-controls').classList.add('hidden');
+        }
+
+        function returnHome() {
+            toggleScreen('start-screen');
+            document.getElementById('header-controls').classList.add('hidden');
+        }
+
+        function quitStudy() {
+            showEndScreen();
+        }
+
+        function toggleScreen(screenId) {
+            const screens = ['start-screen', 'study-screen', 'end-screen'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) {
+                    el.classList.remove('hidden');
+                    el.classList.add('fade-in');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('fade-in');
+                }
+            });
+            resetScroll();
+        }
+
+        init();
+    </script>
+</body>
+</html>
